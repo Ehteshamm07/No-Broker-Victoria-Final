@@ -1,0 +1,19 @@
+import { createClient } from "@supabase/supabase-js";
+
+// These two values are PUBLIC by design.
+// - VITE_SUPABASE_URL: your project URL
+// - VITE_SUPABASE_ANON_KEY: the anon/publishable key, which is safe to ship to
+//   the browser because it only grants the access allowed by your Row Level
+//   Security (RLS) policies. The powerful service_role key is NEVER used here;
+//   it lives only in the Python backend's environment variables.
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+if (!supabaseUrl || !supabaseAnonKey) {
+  // Helps during setup if env vars are missing.
+  console.warn(
+    "Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY. Add them to your .env file (local) and to Vercel project settings (production)."
+  );
+}
+
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);

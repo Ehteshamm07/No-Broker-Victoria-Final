@@ -1,0 +1,45 @@
+-- ===========================================================================
+-- NoBroker Victoria - Supabase schema
+-- Run this in your Supabase project: SQL Editor -> New query -> Run.
+-- ===========================================================================
+
+-- 1) The properties table -----------------------------------------------------
+create table if not exists public.properties (
+  id            bigint generated always as identity primary key,
+  city          text    not null,
+  property_type text    not null,
+  rent          integer not null,
+  contact       text    not null,
+  description   text,
+  user_email    text,
+  created_at    timestamptz not null default now()
+);
+
+-- 2) Row Level Security --------------------------------------------------------
+-- We enable RLS as a safe default. Reads are allowed to everyone (public
+-- listings). Writes are NOT allowed for anon/authenticated roles directly --
+-- they only happen through the Python backend, which uses the service_role
+-- key and bypasses RLS after verifying the user's token.
+alter table public.properties enable row level security;
+
+drop policy if exists "Public can read properties" on public.properties;
+create policy "Public can read properties"
+  on public.properties
+  for select
+  using (true);
+
+-- (No insert/update/delete policy is created, so direct writes from the
+--  browser are blocked. The backend service_role key bypasses RLS.)
+
+-- 3) Optional seed data (the original Assignment 2 sample listings) -----------
+insert into public.properties (city, property_type, rent, contact, description) values
+  ('Melbourne', 'Apartment', 2500, '0412 345 678', 'Modern 2 bedroom apartment in CBD with city views'),
+  ('Melbourne', 'Studio',    1800, '0423 456 789', 'Cozy studio apartment near Southern Cross Station'),
+  ('Melbourne', 'Apartment', 3200, '0434 567 890', 'Luxury 3 bedroom apartment in South Yarra'),
+  ('Geelong',   'House',     2800, '0445 678 901', 'Charming 3 bedroom house near the waterfront'),
+  ('Geelong',   'Apartment', 1900, '0456 789 012', '2 bedroom apartment in Geelong CBD'),
+  ('Ballarat',  'House',     2200, '0467 890 123', 'Heritage-style 3 bedroom house with large garden'),
+  ('Ballarat',  'Apartment', 1600, '0478 901 234', 'Modern 2 bedroom apartment near Federation University'),
+  ('Bendigo',   'House',     2100, '0489 012 345', 'Renovated Victorian-era house in central Bendigo'),
+  ('Bendigo',   'Apartment', 1500, '0490 123 456', 'Contemporary 1 bedroom apartment near La Trobe University'),
+  ('Melbourne', 'House',     4500, '0401 234 567', 'Stunning 4 bedroom terrace house in Fitzroy');

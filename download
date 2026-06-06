@@ -1,0 +1,39 @@
+import { supabase } from "./supabase.js";
+
+// Small wrapper around fetch that automatically attaches the logged-in user's
+// Supabase access token (a JWT). The Python backend verifies this token before
+// it reads from or writes to the database, so anonymous requests are rejected.
+async function authHeaders() {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  const token = session?.access_token;
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+export async function postProperty(property) {
+  const headers = await authHeaders();
+  const res = await fetch("/api/properties", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify(property),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || "Could not save the property. Please try again.");
+  }
+  return data;
+}
+
+export async function searchProperties({ city, budget }) {
+  const headers = await authHeaders();
+  const params = new URLSearchParams({ city, budget: String(budget) });
+  const res = await fetch(`/api/properties?${params.toString()}`, {
+    headers,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || "Search failed. Please try again.");
+  }
+  return data.properties || [];
+}
